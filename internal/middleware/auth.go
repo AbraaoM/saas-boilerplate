@@ -21,6 +21,20 @@ type Auth struct {
 	Users    repository.UserRepository
 }
 
+// RequireAuthAPI wraps a handler and ensures the request has an authenticated user.
+// If not authenticated, it responds with HTTP 401 instead of redirecting.
+func (a *Auth) RequireAuthAPI(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user, err := a.userFromRequest(r)
+		if err != nil || user == nil {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		ctx := context.WithValue(r.Context(), contextKeyUser, user)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
 // RequireAuth wraps a handler and ensures the request comes from a logged-in user.
 // If not authenticated, it redirects to /login.
 func (a *Auth) RequireAuth(next http.Handler) http.Handler {

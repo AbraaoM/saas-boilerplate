@@ -6,20 +6,18 @@ import (
 
 	"saas-boilerplate/internal/middleware"
 	"saas-boilerplate/internal/model"
-	"saas-boilerplate/internal/repository"
+	"saas-boilerplate/internal/service"
 	v "saas-boilerplate/internal/view"
 )
 
 // RoleController handles CRUD for roles and the responsibility matrix.
 type RoleController struct {
-	Roles       repository.RoleRepository
-	Modules     repository.ModuleRepository
-	Permissions repository.PermissionRepository
+	Service *service.RoleService
 }
 
 // Index lists all roles (GET /roles).
 func (c *RoleController) Index(w http.ResponseWriter, r *http.Request) {
-	roles, err := c.Roles.List(r.Context())
+	roles, err := c.Service.List(r.Context())
 	if err != nil {
 		http.Error(w, "erro ao carregar roles", http.StatusInternalServerError)
 		return
@@ -48,7 +46,7 @@ func (c *RoleController) Create(w http.ResponseWriter, r *http.Request) {
 		Name:        r.FormValue("name"),
 		Description: r.FormValue("description"),
 	}
-	if err := c.Roles.Create(r.Context(), role); err != nil {
+	if err := c.Service.Create(r.Context(), role); err != nil {
 		v.Render(w, r, "roles/form", v.Data{
 			CurrentUser: middleware.GetUser(r.Context()),
 			FormError:   "Erro ao criar role: " + err.Error(),
@@ -67,7 +65,7 @@ func (c *RoleController) Edit(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	role, err := c.Roles.FindByID(r.Context(), id)
+	role, err := c.Service.FindByID(r.Context(), id)
 	if err != nil {
 		http.NotFound(w, r)
 		return
@@ -94,7 +92,7 @@ func (c *RoleController) Update(w http.ResponseWriter, r *http.Request) {
 		Name:        r.FormValue("name"),
 		Description: r.FormValue("description"),
 	}
-	if err := c.Roles.Update(r.Context(), role); err != nil {
+	if err := c.Service.Update(r.Context(), role); err != nil {
 		v.Render(w, r, "roles/form", v.Data{
 			CurrentUser: middleware.GetUser(r.Context()),
 			FormError:   "Erro ao atualizar role: " + err.Error(),
@@ -113,7 +111,7 @@ func (c *RoleController) Delete(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if err := c.Roles.Delete(r.Context(), id); err != nil {
+	if err := c.Service.Delete(r.Context(), id); err != nil {
 		http.Error(w, "Erro ao excluir role.", http.StatusInternalServerError)
 		return
 	}
@@ -122,7 +120,7 @@ func (c *RoleController) Delete(w http.ResponseWriter, r *http.Request) {
 
 // Matrix renders the responsibility matrix (GET /roles/matrix).
 func (c *RoleController) Matrix(w http.ResponseWriter, r *http.Request) {
-	rows, err := c.Permissions.Matrix(r.Context())
+	rows, err := c.Service.Matrix(r.Context())
 	if err != nil {
 		http.Error(w, "erro ao carregar matriz", http.StatusInternalServerError)
 		return
@@ -153,7 +151,7 @@ func (c *RoleController) UpdatePermission(w http.ResponseWriter, r *http.Request
 		CanDelete: r.FormValue("can_delete") == "true",
 	}
 
-	if err := c.Permissions.Upsert(r.Context(), perm); err != nil {
+	if err := c.Service.UpsertPermission(r.Context(), perm); err != nil {
 		http.Error(w, "Erro ao salvar permissão.", http.StatusInternalServerError)
 		return
 	}

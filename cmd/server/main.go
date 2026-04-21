@@ -35,6 +35,8 @@ func main() {
 		Modules:     postgres.NewModuleRepository(pool),
 		Permissions: postgres.NewPermissionRepository(pool),
 		Sessions:    postgres.NewSessionRepository(pool),
+		EnableWeb:   cfg.EnableWeb,
+		EnableAPI:   cfg.EnableAPI,
 	}
 
 	handler := router.New(deps)

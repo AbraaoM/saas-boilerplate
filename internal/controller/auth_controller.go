@@ -1,23 +1,17 @@
 package controller
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"net/http"
 	"time"
 
-	"golang.org/x/crypto/bcrypt"
-
 	"saas-boilerplate/internal/middleware"
-	"saas-boilerplate/internal/model"
-	"saas-boilerplate/internal/repository"
+	"saas-boilerplate/internal/service"
 	v "saas-boilerplate/internal/view"
 )
 
 // AuthController handles login and logout.
 type AuthController struct {
-	Users    repository.UserRepository
-	Sessions repository.SessionRepository
+	Auth *service.AuthService
 }
 
 // ShowLogin renders the login form (GET /login).
@@ -40,29 +34,14 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 
-	user, err := c.Users.FindByEmail(r.Context(), email)
+	user, err := c.Auth.Authenticate(r.Context(), email, password)
 	if err != nil {
 		v.Render(w, r, "login", v.Data{FormError: "Email ou senha inválidos."})
 		return
 	}
 
-	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
-		v.Render(w, r, "login", v.Data{FormError: "Email ou senha inválidos."})
-		return
-	}
-
-	sessionID, err := generateSessionID()
+	sessionID, err := c.Auth.CreateSession(r.Context(), user.ID, 24*time.Hour)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-
-	sess := &model.Session{
-		ID:        sessionID,
-		UserID:    user.ID,
-		ExpiresAt: time.Now().Add(24 * time.Hour),
-	}
-	if err := c.Sessions.Create(r.Context(), sess); err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
@@ -83,7 +62,7 @@ func (c *AuthController) Login(w http.ResponseWriter, r *http.Request) {
 func (c *AuthController) Logout(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("session_id")
 	if err == nil {
-		_ = c.Sessions.Delete(r.Context(), cookie.Value)
+		_ = c.Auth.Logout(r.Context(), cookie.Value)
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:   "session_id",
@@ -92,13 +71,4 @@ func (c *AuthController) Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge: -1,
 	})
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
-}
-
-// generateSessionID returns a cryptographically secure 64-char hex string.
-func generateSessionID() (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(b), nil
 }
