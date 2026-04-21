@@ -1,0 +1,63 @@
+{{define "content"}}
+{{$user := .Page.User}}
+{{$roles := .Page.Roles}}
+
+<div class="page-header">
+  <h2 class="page-header__title">
+    {{if $user}}Editar usuário{{else}}Novo usuário{{end}}
+  </h2>
+  <a class="btn btn--ghost" href="/users">← Voltar</a>
+</div>
+
+<div class="card card--form">
+  <form class="form"
+        action="{{if $user}}/users/{{$user.ID}}{{else}}/users{{end}}"
+        method="POST">
+
+    <div class="form__group">
+      <label class="form__label" for="name">Nome</label>
+      <input class="form__input" type="text" id="name" name="name"
+             value="{{if $user}}{{$user.Name}}{{end}}" required>
+    </div>
+
+    <div class="form__group">
+      <label class="form__label" for="email">Email</label>
+      <input class="form__input" type="email" id="email" name="email"
+             value="{{if $user}}{{$user.Email}}{{end}}" required>
+    </div>
+
+    <div class="form__group">
+      <label class="form__label" for="password">
+        Senha {{if $user}}<span class="form__hint">(deixe em branco para não alterar)</span>{{end}}
+      </label>
+      <input class="form__input" type="password" id="password" name="password"
+             {{if not $user}}required{{end}} autocomplete="new-password">
+    </div>
+
+    <div class="form__group">
+      <label class="form__label">Roles</label>
+      <div class="checkbox-group">
+        {{range $roles}}
+        <label class="checkbox-label">
+          <input type="checkbox" name="role_ids[]" value="{{.ID}}"
+            {{if $user}}
+              {{range $user.Roles}}{{if eq .ID $.ID}}checked{{end}}{{end}}
+            {{end}}>
+          <span class="checkbox-label__text">
+            <strong>{{.Name}}</strong>
+            {{if .Description}}<em>— {{.Description}}</em>{{end}}
+          </span>
+        </label>
+        {{end}}
+      </div>
+    </div>
+
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit">
+        {{if $user}}Salvar alterações{{else}}Criar usuário{{end}}
+      </button>
+      <a class="btn btn--ghost" href="/users">Cancelar</a>
+    </div>
+  </form>
+</div>
+{{end}}

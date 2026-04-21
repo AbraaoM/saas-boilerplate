@@ -1,0 +1,86 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS Boilerplate</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+</head>
+<body hx-boost="true">
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo">⬡</span>
+        <span class="sidebar__app-name">SaaS Base</span>
+      </div>
+
+      <ul class="sidebar__nav">
+        <li class="sidebar__item">
+          <a class="sidebar__link" href="/dashboard">
+            <span class="sidebar__icon" aria-hidden="true">▦</span>
+            Dashboard
+          </a>
+        </li>
+
+        {{if and .CurrentUser (can .CurrentUser "users" "read")}}
+        <li class="sidebar__item">
+          <a class="sidebar__link" href="/users">
+            <span class="sidebar__icon" aria-hidden="true">👤</span>
+            Usuários
+          </a>
+        </li>
+        {{end}}
+
+        {{if and .CurrentUser (can .CurrentUser "roles" "read")}}
+        <li class="sidebar__item">
+          <a class="sidebar__link" href="/roles">
+            <span class="sidebar__icon" aria-hidden="true">🔑</span>
+            Roles
+          </a>
+        </li>
+        {{end}}
+
+        {{if and .CurrentUser (can .CurrentUser "roles" "write")}}
+        <li class="sidebar__item">
+          <a class="sidebar__link" href="/roles/matrix">
+            <span class="sidebar__icon" aria-hidden="true">⊞</span>
+            Matriz de Acesso
+          </a>
+        </li>
+        {{end}}
+      </ul>
+
+      <div class="sidebar__footer">
+        {{if .CurrentUser}}
+        <span class="sidebar__username">{{.CurrentUser.Name}}</span>
+        <form action="/logout" method="POST">
+          <button class="btn btn--ghost btn--sm" type="submit">Sair</button>
+        </form>
+        {{end}}
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="main-content">
+
+      {{if .Flash}}
+      <div class="alert alert--success" role="alert">{{.Flash}}</div>
+      {{end}}
+
+      {{if .FormError}}
+      <div class="alert alert--error" role="alert">{{.FormError}}</div>
+      {{end}}
+
+      {{template "content" .}}
+
+    </main>
+  </div>
+
+</body>
+</html>
+{{end}}

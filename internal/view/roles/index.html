@@ -1,0 +1,49 @@
+{{define "content"}}
+<div class="page-header">
+  <h2 class="page-header__title">Roles</h2>
+  {{if and .CurrentUser (can .CurrentUser "roles" "write")}}
+  <div class="page-header__actions">
+    <a class="btn btn--ghost" href="/roles/matrix">Matriz de Acesso</a>
+    <a class="btn btn--primary" href="/roles/new">+ Nova role</a>
+  </div>
+  {{end}}
+</div>
+
+<div class="card">
+  <table class="table" id="roles-table">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Descrição</th>
+        <th>Criado em</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Page}}
+      <tr id="role-row-{{.ID}}">
+        <td><span class="badge">{{.Name}}</span></td>
+        <td>{{.Description}}</td>
+        <td>{{.CreatedAt.Format "02/01/2006"}}</td>
+        <td class="table__actions">
+          {{if and $.CurrentUser (can $.CurrentUser "roles" "write")}}
+          <a class="btn btn--ghost btn--sm" href="/roles/{{.ID}}/edit">Editar</a>
+          {{end}}
+          {{if and $.CurrentUser (can $.CurrentUser "roles" "delete")}}
+          <button class="btn btn--danger btn--sm"
+                  hx-delete="/roles/{{.ID}}"
+                  hx-target="#role-row-{{.ID}}"
+                  hx-swap="outerHTML"
+                  hx-confirm="Excluir a role '{{.Name}}'?">
+            Excluir
+          </button>
+          {{end}}
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="table__empty">Nenhuma role encontrada.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

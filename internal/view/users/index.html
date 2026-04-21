@@ -1,0 +1,50 @@
+{{define "content"}}
+<div class="page-header">
+  <h2 class="page-header__title">Usuários</h2>
+  {{if and .CurrentUser (can .CurrentUser "users" "write")}}
+  <a class="btn btn--primary" href="/users/new">+ Novo usuário</a>
+  {{end}}
+</div>
+
+<div class="card">
+  <table class="table" id="users-table">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Roles</th>
+        <th>Criado em</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Page}}
+      <tr id="user-row-{{.ID}}">
+        <td>{{.Name}}</td>
+        <td>{{.Email}}</td>
+        <td>
+          {{range .Roles}}<span class="badge">{{.Name}}</span> {{end}}
+        </td>
+        <td>{{.CreatedAt.Format "02/01/2006"}}</td>
+        <td class="table__actions">
+          {{if and $.CurrentUser (can $.CurrentUser "users" "write")}}
+          <a class="btn btn--ghost btn--sm" href="/users/{{.ID}}/edit">Editar</a>
+          {{end}}
+          {{if and $.CurrentUser (can $.CurrentUser "users" "delete")}}
+          <button class="btn btn--danger btn--sm"
+                  hx-delete="/users/{{.ID}}"
+                  hx-target="#user-row-{{.ID}}"
+                  hx-swap="outerHTML"
+                  hx-confirm="Excluir este usuário?">
+            Excluir
+          </button>
+          {{end}}
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="table__empty">Nenhum usuário encontrado.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

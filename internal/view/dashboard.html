@@ -1,0 +1,40 @@
+{{define "content"}}
+<div class="page-header">
+  <h2 class="page-header__title">Dashboard</h2>
+</div>
+
+<div class="card-grid">
+  <div class="stat-card">
+    <span class="stat-card__icon" aria-hidden="true">👤</span>
+    <div class="stat-card__body">
+      <p class="stat-card__label">Sistema de Usuários</p>
+      <p class="stat-card__desc">Gerencie usuários e atribua roles.</p>
+    </div>
+    {{if and .CurrentUser (can .CurrentUser "users" "read")}}
+    <a class="btn btn--secondary btn--sm" href="/users">Acessar</a>
+    {{end}}
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-card__icon" aria-hidden="true">🔑</span>
+    <div class="stat-card__body">
+      <p class="stat-card__label">Roles &amp; Permissões</p>
+      <p class="stat-card__desc">Configure papéis de acesso.</p>
+    </div>
+    {{if and .CurrentUser (can .CurrentUser "roles" "read")}}
+    <a class="btn btn--secondary btn--sm" href="/roles">Acessar</a>
+    {{end}}
+  </div>
+
+  <div class="stat-card">
+    <span class="stat-card__icon" aria-hidden="true">⊞</span>
+    <div class="stat-card__body">
+      <p class="stat-card__label">Matriz de Acesso</p>
+      <p class="stat-card__desc">Matriz de responsabilidades por módulo.</p>
+    </div>
+    {{if and .CurrentUser (can .CurrentUser "roles" "write")}}
+    <a class="btn btn--secondary btn--sm" href="/roles/matrix">Acessar</a>
+    {{end}}
+  </div>
+</div>
+{{end}}

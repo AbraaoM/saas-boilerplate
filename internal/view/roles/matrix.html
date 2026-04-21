@@ -1,0 +1,145 @@
+{{define "content"}}
+{{/*
+  .Page is []repository.MatrixRow — every role × module combination.
+  We group them by role in the template for display.
+
+  The matrix structure:
+    Rows    = roles
+    Columns = modules × [Read, Write, Delete]
+
+  Each checkbox fires an HTMX PUT to /roles/permissions carrying:
+    role_id, module_id, can_read, can_write, can_delete
+  The server returns 200 to acknowledge the save (no page reload needed).
+*/}}
+
+<div class="page-header">
+  <h2 class="page-header__title">Matriz de Acesso</h2>
+  <p class="page-header__subtitle">
+    Defina o que cada role pode fazer em cada módulo.
+    As alterações são salvas automaticamente.
+  </p>
+  <a class="btn btn--ghost" href="/roles">← Roles</a>
+</div>
+
+<div class="card card--overflow">
+  <table class="table matrix-table">
+    <thead>
+      <tr>
+        <th class="matrix-table__role-col">Role / Módulo</th>
+        {{/* Build the module header columns from the first role's rows */}}
+        {{$seen := dict}}
+        {{range .Page}}
+          {{if not (index $seen .ModuleSlug)}}
+          <th colspan="3" class="matrix-table__module-header">{{.ModuleName}}</th>
+          {{end}}
+        {{end}}
+      </tr>
+      <tr>
+        <th></th>
+        {{range .Page}}
+          {{if not (index $seen .ModuleSlug)}}
+          <th class="matrix-table__perm-header">R</th>
+          <th class="matrix-table__perm-header">W</th>
+          <th class="matrix-table__perm-header">D</th>
+          {{end}}
+        {{end}}
+      </tr>
+    </thead>
+    <tbody>
+      {{/* Group rows by role — we emit one <tr> per role */}}
+      {{$currentRole := ""}}
+      {{range .Page}}
+        {{if ne .RoleName $currentRole}}
+          {{if ne $currentRole ""}}</tr>{{end}}
+          <tr>
+          <td class="matrix-table__role-name">
+            <span class="badge">{{.RoleName}}</span>
+          </td>
+          {{$currentRole = .RoleName}}
+        {{end}}
+
+        {{/* One set of 3 checkboxes per role × module cell */}}
+        <td class="matrix-table__cell" title="Leitura">
+          <input type="checkbox" class="matrix-cb"
+                 data-role="{{.RoleID}}"
+                 data-module="{{.ModuleID}}"
+                 data-action="can_read"
+                 {{if .CanRead}}checked{{end}}
+                 aria-label="{{.RoleName}} pode ler {{.ModuleName}}">
+        </td>
+        <td class="matrix-table__cell" title="Escrita">
+          <input type="checkbox" class="matrix-cb"
+                 data-role="{{.RoleID}}"
+                 data-module="{{.ModuleID}}"
+                 data-action="can_write"
+                 {{if .CanWrite}}checked{{end}}
+                 aria-label="{{.RoleName}} pode escrever {{.ModuleName}}">
+        </td>
+        <td class="matrix-table__cell" title="Exclusão">
+          <input type="checkbox" class="matrix-cb"
+                 data-role="{{.RoleID}}"
+                 data-module="{{.ModuleID}}"
+                 data-action="can_delete"
+                 {{if .CanDelete}}checked{{end}}
+                 aria-label="{{.RoleName}} pode excluir {{.ModuleName}}">
+        </td>
+      {{end}}
+      {{if ne $currentRole ""}}</tr>{{end}}
+    </tbody>
+  </table>
+</div>
+
+<p class="matrix-legend">
+  <strong>R</strong> = Leitura &nbsp;|&nbsp;
+  <strong>W</strong> = Escrita &nbsp;|&nbsp;
+  <strong>D</strong> = Exclusão
+</p>
+
+<script>
+  /**
+   * When any checkbox in the matrix changes, read the full state of
+   * that role × module triple and send a PUT to /roles/permissions.
+   *
+   * We deliberately do NOT use hx-put on each checkbox individually,
+   * because all three values (read/write/delete) must be sent together
+   * so the server can do a proper UPSERT.
+   */
+  document.querySelectorAll('.matrix-cb').forEach(function(cb) {
+    cb.addEventListener('change', function() {
+      var roleId   = cb.dataset.role;
+      var moduleId = cb.dataset.module;
+
+      // Find all three checkboxes for this role × module pair.
+      var cbs = document.querySelectorAll(
+        '.matrix-cb[data-role="' + roleId + '"][data-module="' + moduleId + '"]'
+      );
+      var canRead   = false;
+      var canWrite  = false;
+      var canDelete = false;
+      cbs.forEach(function(c) {
+        if (c.dataset.action === 'can_read')   canRead   = c.checked;
+        if (c.dataset.action === 'can_write')  canWrite  = c.checked;
+        if (c.dataset.action === 'can_delete') canDelete = c.checked;
+      });
+
+      var body = new URLSearchParams({
+        role_id:    roleId,
+        module_id:  moduleId,
+        can_read:   canRead,
+        can_write:  canWrite,
+        can_delete: canDelete
+      });
+
+      fetch('/roles/permissions', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      }).then(function(res) {
+        if (!res.ok) {
+          alert('Erro ao salvar permissão. Recarregue a página.');
+        }
+      });
+    });
+  });
+</script>
+{{end}}

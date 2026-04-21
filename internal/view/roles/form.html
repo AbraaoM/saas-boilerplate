@@ -1,0 +1,38 @@
+{{define "content"}}
+{{$role := .Page}}
+
+<div class="page-header">
+  <h2 class="page-header__title">
+    {{if $role}}Editar role{{else}}Nova role{{end}}
+  </h2>
+  <a class="btn btn--ghost" href="/roles">← Voltar</a>
+</div>
+
+<div class="card card--form">
+  <form class="form"
+        action="{{if $role}}/roles/{{$role.ID}}{{else}}/roles{{end}}"
+        method="POST">
+
+    <div class="form__group">
+      <label class="form__label" for="name">Nome</label>
+      <input class="form__input" type="text" id="name" name="name"
+             value="{{if $role}}{{$role.Name}}{{end}}"
+             placeholder="ex: manager" required>
+    </div>
+
+    <div class="form__group">
+      <label class="form__label" for="description">Descrição</label>
+      <input class="form__input" type="text" id="description" name="description"
+             value="{{if $role}}{{$role.Description}}{{end}}"
+             placeholder="Descreva o propósito desta role">
+    </div>
+
+    <div class="form__actions">
+      <button class="btn btn--primary" type="submit">
+        {{if $role}}Salvar alterações{{else}}Criar role{{end}}
+      </button>
+      <a class="btn btn--ghost" href="/roles">Cancelar</a>
+    </div>
+  </form>
+</div>
+{{end}}
