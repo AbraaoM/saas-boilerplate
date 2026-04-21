@@ -32,6 +32,20 @@ func (r *roleRepo) FindByID(ctx context.Context, id int64) (*model.Role, error) 
 	return &ro, nil
 }
 
+func (r *roleRepo) FindByName(ctx context.Context, name string) (*model.Role, error) {
+	row := r.pool.QueryRow(ctx,
+		`SELECT id, name, description, created_at FROM roles WHERE name=$1`, name)
+	var ro model.Role
+	err := row.Scan(&ro.ID, &ro.Name, &ro.Description, &ro.CreatedAt)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, repository.ErrNotFound
+		}
+		return nil, err
+	}
+	return &ro, nil
+}
+
 func (r *roleRepo) List(ctx context.Context) ([]model.Role, error) {
 	rows, err := r.pool.Query(ctx,
 		`SELECT id, name, description, created_at FROM roles ORDER BY name`)

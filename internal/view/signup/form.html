@@ -1,0 +1,46 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro — SaaS Boilerplate</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-card__header">
+      <span class="login-card__logo" aria-hidden="true">⬡</span>
+      <h1 class="login-card__title">Criar Conta</h1>
+      <p class="login-card__subtitle">Cadastro com pagamento via AbacatePay</p>
+    </div>
+
+    {{if .FormError}}
+    <div class="alert alert--error">{{.FormError}}</div>
+    {{end}}
+
+    <form class="form" action="/signup" method="POST">
+      <div class="form__group">
+        <label class="form__label" for="name">Nome</label>
+        <input class="form__input" type="text" id="name" name="name" required>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label" for="email">Email</label>
+        <input class="form__input" type="email" id="email" name="email" required>
+      </div>
+
+      <div class="form__group">
+        <label class="form__label" for="password">Senha</label>
+        <input class="form__input" type="password" id="password" name="password" required>
+      </div>
+
+      <button class="btn btn--primary btn--full" type="submit">Continuar para pagamento</button>
+      <a class="btn btn--ghost btn--full" href="/login">Já tenho conta</a>
+    </form>
+  </div>
+</body>
+</html>
+{{end}}
+
+{{define "content"}}{{end}}

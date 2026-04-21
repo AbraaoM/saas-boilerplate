@@ -702,6 +702,24 @@ a:hover {
   color: var(--color-danger-dark);
 }
 
+.signup-payment__qrcode-wrap {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.signup-payment__qrcode {
+  max-width: 220px;
+  width: 100%;
+}
+
+.signup-payment__pix-group {
+  margin-top: var(--space-3);
+}
+
+.signup-status__alert-top {
+  margin-top: var(--space-3);
+}
+
 @media (min-width: 960px) {
   .app-shell {
     display: flex;

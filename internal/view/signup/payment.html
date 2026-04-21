@@ -1,0 +1,48 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pagar Cadastro — SaaS Boilerplate</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+  {{$p := .Page}}
+  <div class="login-card">
+    <div class="login-card__header">
+      <span class="login-card__logo" aria-hidden="true">⬡</span>
+      <h1 class="login-card__title">Finalize seu Cadastro</h1>
+      <p class="login-card__subtitle">Pague para ativar sua conta</p>
+    </div>
+
+    <div class="card card--form">
+      <p class="form__label">Status: <strong>{{$p.GatewayStatus}}</strong></p>
+      <p class="form__hint">ID de acompanhamento: {{$p.ExternalID}}</p>
+
+      {{if $p.PixBRCodeBase64}}
+      <div class="signup-payment__qrcode-wrap">
+        <img class="signup-payment__qrcode" src="{{$p.PixBRCodeBase64}}" alt="QR Code PIX">
+      </div>
+      {{end}}
+
+      {{if $p.PixBRCode}}
+      <div class="form__group signup-payment__pix-group">
+        <label class="form__label" for="pixcode">Código PIX</label>
+        <textarea class="form__input" id="pixcode" rows="4" readonly>{{$p.PixBRCode}}</textarea>
+      </div>
+      {{end}}
+
+      {{if $p.CheckoutURL}}
+      <a class="btn btn--secondary btn--full" href="{{$p.CheckoutURL}}" target="_blank" rel="noopener">Abrir checkout</a>
+      {{end}}
+
+      <a class="btn btn--primary btn--full" href="/signup/status/{{$p.ExternalID}}">Já paguei, verificar status</a>
+      <a class="btn btn--ghost btn--full" href="/login">Voltar ao login</a>
+    </div>
+  </div>
+</body>
+</html>
+{{end}}
+
+{{define "content"}}{{end}}

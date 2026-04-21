@@ -1,0 +1,41 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status do Cadastro — SaaS Boilerplate</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+  {{$p := .Page}}
+  <div class="login-card">
+    <div class="login-card__header">
+      <span class="login-card__logo" aria-hidden="true">⬡</span>
+      <h1 class="login-card__title">Status do Pagamento</h1>
+      <p class="login-card__subtitle">Acompanhe a ativação da sua conta</p>
+    </div>
+
+    <div class="card card--form">
+      <p class="form__label">Status atual: <strong>{{$p.GatewayStatus}}</strong></p>
+      {{if $p.PaidAt}}
+      <div class="alert alert--success signup-status__alert-top">
+        Pagamento confirmado. Sua conta foi ativada.
+      </div>
+      <a class="btn btn--primary btn--full" href="/login">Ir para login</a>
+      {{else}}
+      <div class="alert alert--error signup-status__alert-top">
+        Pagamento ainda não confirmado. Aguarde e atualize.
+      </div>
+      <a class="btn btn--primary btn--full" href="/signup/status/{{$p.ExternalID}}">Atualizar status</a>
+      {{if $p.PixBRCode}}
+      <a class="btn btn--ghost btn--full" href="/signup">Gerar novo pagamento</a>
+      {{end}}
+      {{end}}
+    </div>
+  </div>
+</body>
+</html>
+{{end}}
+
+{{define "content"}}{{end}}

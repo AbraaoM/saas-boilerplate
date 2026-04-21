@@ -35,8 +35,14 @@ func main() {
 		Modules:     postgres.NewModuleRepository(pool),
 		Permissions: postgres.NewPermissionRepository(pool),
 		Sessions:    postgres.NewSessionRepository(pool),
+		SignupPayments: postgres.NewSignupPaymentRepository(pool),
 		EnableWeb:   cfg.EnableWeb,
 		EnableAPI:   cfg.EnableAPI,
+		AbacatePayAPIKey:       cfg.AbacatePayAPIKey,
+		AbacatePayBaseURL:      cfg.AbacatePayBaseURL,
+		AbacatePayWebhookToken: cfg.AbacatePayWebhookToken,
+		SignupFeeCents:         cfg.SignupFeeCents,
+		SignupDefaultRole:      cfg.SignupDefaultRole,
 	}
 
 	handler := router.New(deps)
