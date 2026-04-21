@@ -98,9 +98,55 @@ a:hover {
    ========================================================================== */
 
 .app-shell {
-  display: flex;
-  height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
+  position: relative;
+}
+
+.nav-toggle {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mobile-topbar {
+  align-items: center;
+  background-color: var(--color-sidebar-bg);
+  color: #ffffff;
+  display: flex;
+  gap: var(--space-3);
+  height: 56px;
+  padding: 0 var(--space-4);
+}
+
+.mobile-topbar__menu-btn {
+  align-items: center;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: var(--radius-md);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--font-size-base);
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.mobile-topbar__brand {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.mobile-topbar__app-name {
+  color: #ffffff;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.mobile-topbar__spacer {
+  flex: 1;
 }
 
 /* --- Sidebar --- */
@@ -110,9 +156,19 @@ a:hover {
   color: var(--color-sidebar-text);
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
+  height: 100vh;
+  left: 0;
   overflow-y: auto;
-  width: var(--sidebar-width);
+  position: fixed;
+  top: 0;
+  transform: translateX(-100%);
+  transition: transform .2s ease;
+  width: min(84vw, 320px);
+  z-index: 30;
+}
+
+.nav-toggle:checked ~ .sidebar {
+  transform: translateX(0);
 }
 
 .sidebar__brand {
@@ -120,6 +176,13 @@ a:hover {
   display: flex;
   gap: var(--space-2);
   padding: var(--space-5) var(--space-4);
+}
+
+.sidebar__close-btn {
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  margin-left: auto;
 }
 
 .sidebar__logo {
@@ -175,6 +238,21 @@ a:hover {
   padding: var(--space-4);
 }
 
+.app-shell__overlay {
+  background-color: rgba(0, 0, 0, .45);
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  transition: opacity .2s ease;
+  z-index: 20;
+}
+
+.nav-toggle:checked ~ .app-shell__overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .sidebar__username {
   color: #ffffff;
   font-size: var(--font-size-sm);
@@ -187,9 +265,9 @@ a:hover {
 /* --- Main content area --- */
 
 .main-content {
-  flex: 1;
+  min-height: calc(100vh - 56px);
   overflow-y: auto;
-  padding: var(--space-6) var(--space-8);
+  padding: var(--space-4);
 }
 
 /* ==========================================================================
@@ -457,8 +535,9 @@ a:hover {
    ========================================================================== */
 
 .page-header {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-5);
 }
@@ -480,6 +559,11 @@ a:hover {
 .page-header__actions {
   display: flex;
   gap: var(--space-2);
+  width: 100%;
+}
+
+.page-header__actions .btn {
+  flex: 1;
 }
 
 /* ==========================================================================
@@ -522,6 +606,7 @@ a:hover {
 
 .table__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   white-space: nowrap;
 }
@@ -615,4 +700,53 @@ a:hover {
   background-color: var(--color-error-bg);
   border-color: var(--color-danger);
   color: var(--color-danger-dark);
+}
+
+@media (min-width: 960px) {
+  .app-shell {
+    display: flex;
+    height: 100vh;
+  }
+
+  .mobile-topbar {
+    display: none;
+  }
+
+  .sidebar {
+    flex-shrink: 0;
+    height: auto;
+    position: relative;
+    top: auto;
+    transform: none;
+    transition: none;
+    width: var(--sidebar-width);
+    z-index: 1;
+  }
+
+  .sidebar__close-btn {
+    display: none;
+  }
+
+  .app-shell__overlay {
+    display: none;
+  }
+
+  .main-content {
+    flex: 1;
+    min-height: 100vh;
+    padding: var(--space-6) var(--space-8);
+  }
+
+  .page-header {
+    align-items: center;
+    flex-direction: row;
+  }
+
+  .page-header__actions {
+    width: auto;
+  }
+
+  .page-header__actions .btn {
+    flex: initial;
+  }
 }

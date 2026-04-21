@@ -17,11 +17,23 @@
        hx-swap="outerHTML"
        hx-push-url="true">
 
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-hidden="true">
+
+    <header class="mobile-topbar">
+      <label for="nav-toggle" class="mobile-topbar__menu-btn" aria-label="Abrir menu">☰</label>
+      <div class="mobile-topbar__brand">
+        <span class="sidebar__logo">⬡</span>
+        <span class="mobile-topbar__app-name">SaaS Base</span>
+      </div>
+      <span class="mobile-topbar__spacer" aria-hidden="true"></span>
+    </header>
+
     <!-- Sidebar -->
     <nav class="sidebar">
       <div class="sidebar__brand">
         <span class="sidebar__logo">⬡</span>
         <span class="sidebar__app-name">SaaS Base</span>
+        <label for="nav-toggle" class="sidebar__close-btn" aria-label="Fechar menu">✕</label>
       </div>
 
       <ul class="sidebar__nav">
@@ -69,6 +81,8 @@
         {{end}}
       </div>
     </nav>
+
+    <label for="nav-toggle" class="app-shell__overlay" aria-label="Fechar menu"></label>
 
     <!-- Main content -->
     <main class="main-content" id="main-content">
