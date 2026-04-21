@@ -38,10 +38,11 @@
       <label class="form__label">Roles</label>
       <div class="checkbox-group">
         {{range $roles}}
+        {{$role := .}}
         <label class="checkbox-label">
           <input type="checkbox" name="role_ids[]" value="{{.ID}}"
             {{if $user}}
-              {{range $user.Roles}}{{if eq .ID $.ID}}checked{{end}}{{end}}
+              {{range $user.Roles}}{{if eq .ID $role.ID}}checked{{end}}{{end}}
             {{end}}>
           <span class="checkbox-label__text">
             <strong>{{.Name}}</strong>
