@@ -1,0 +1,5 @@
+-- sqlc will generate Go code from queries placed in this folder.
+-- Example:
+--
+-- -- name: GetUser :one
+-- SELECT * FROM users WHERE id = $1;

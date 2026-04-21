@@ -1,0 +1,50 @@
+/* =========================================================
+   Global reset & base — Google CSS Style Guide conventions
+   ========================================================= */
+
+/* Use lowercase property names, 2-space indent, single blank
+   line between rule sets, no units on zero values. */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  /* ------ Colour palette (inspired by Fuselage / RocketChat) ------ */
+  --color-primary: #1d74f5;
+  --color-primary-dark: #1259c3;
+  --color-surface: #ffffff;
+  --color-background: #f2f3f5;
+  --color-text-primary: #2f343d;
+  --color-text-secondary: #6c737a;
+  --color-border: #e4e7ea;
+
+  /* ------ Typography ------ */
+  --font-family-base: "Inter", system-ui, -apple-system, sans-serif;
+  --font-size-base: 1rem;       /* 16 px */
+  --line-height-base: 1.5;
+
+  /* ------ Spacing scale (4-px grid) ------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: var(--space-6) var(--space-4);
+}
