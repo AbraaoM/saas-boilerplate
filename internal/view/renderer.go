@@ -23,8 +23,6 @@ type Data struct {
 // When the request carries an HX-Request header (HTMX), only the inner
 // "content" block is rendered — no full-page layout wrapping.
 func Render(w http.ResponseWriter, r *http.Request, page string, data Data) {
-	isHtmx := r.Header.Get("HX-Request") == "true"
-
 	files := []string{
 		filepath.Join("internal", "view", "layout.html"),
 		filepath.Join("internal", "view", page+".html"),
@@ -60,13 +58,8 @@ func Render(w http.ResponseWriter, r *http.Request, page string, data Data) {
 		return
 	}
 
-	tmplName := "layout"
-	if isHtmx {
-		tmplName = "content"
-	}
-
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, tmplName, data); err != nil {
+	if err := t.ExecuteTemplate(w, "layout", data); err != nil {
 		http.Error(w, "template render error: "+err.Error(), http.StatusInternalServerError)
 	}
 }
