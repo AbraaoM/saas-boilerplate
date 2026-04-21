@@ -63,7 +63,7 @@
       <div class="sidebar__footer">
         {{if .CurrentUser}}
         <span class="sidebar__username">{{.CurrentUser.Name}}</span>
-        <form action="/logout" method="POST">
+        <form action="/logout" method="POST" hx-boost="false">
           <button class="btn btn--ghost btn--sm" type="submit">Sair</button>
         </form>
         {{end}}
